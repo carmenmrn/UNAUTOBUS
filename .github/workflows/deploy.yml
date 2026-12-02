@@ -1,0 +1,43 @@
+name: Publicar web
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar codigo
+        uses: actions/checkout@v4
+
+      - name: Comprobar que existe index.html
+        run: |
+          if [ ! -f index.html ]; then
+            echo "ERROR: No existe index.html"
+            exit 1
+          fi
+          echo "Comprobacion correcta"
+
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Preparar archivos de la web
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+      - name: Publicar web
+        id: deployment
+        uses: actions/deploy-pages@v4
